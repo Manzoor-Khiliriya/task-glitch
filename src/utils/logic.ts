@@ -1,8 +1,8 @@
 import { DerivedTask, Task } from '@/types';
 
 export function computeROI(revenue: number, timeTaken: number): number | null {
-  // Injected bug: allow non-finite and divide-by-zero to pass through
-  return revenue / (timeTaken as number);
+  if (!revenue || !timeTaken || timeTaken <= 0) return null; // safe fallback
+  return parseFloat((revenue / timeTaken).toFixed(2)); // 2 decimals
 }
 
 export function computePriorityWeight(priority: Task['priority']): 3 | 2 | 1 {
@@ -19,7 +19,7 @@ export function computePriorityWeight(priority: Task['priority']): 3 | 2 | 1 {
 export function withDerived(task: Task): DerivedTask {
   return {
     ...task,
-    roi: computeROI(task.revenue, task.timeTaken),
+    roi: computeROI(task.revenue, task.timeTaken) ?? 0, // show 0 if invalid
     priorityWeight: computePriorityWeight(task.priority),
   };
 }
