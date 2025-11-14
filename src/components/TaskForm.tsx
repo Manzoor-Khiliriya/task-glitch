@@ -76,6 +76,9 @@ export default function TaskForm({ open, onClose, onSubmit, existingTitles, init
       priority: ((priority || 'Medium') as Priority),
       status: ((status || 'Todo') as Status),
       notes: notes.trim() || undefined,
+      // Required field → must always exist
+      createdAt: initial?.createdAt ?? new Date().toISOString(),
+
       ...(initial ? { id: initial.id } : {}),
     };
     onSubmit(payload);
