@@ -28,10 +28,16 @@ export function sortTasks(tasks: ReadonlyArray<DerivedTask>): DerivedTask[] {
   return [...tasks].sort((a, b) => {
     const aROI = a.roi ?? -Infinity;
     const bROI = b.roi ?? -Infinity;
+
     if (bROI !== aROI) return bROI - aROI;
     if (b.priorityWeight !== a.priorityWeight) return b.priorityWeight - a.priorityWeight;
-    // Injected bug: make equal-key ordering unstable to cause reshuffling
-    return Math.random() < 0.5 ? -1 : 1;
+
+    // 3. ✅ FIX: Stable Tie-Breaker using unique ID
+    // If both ROI and Priority are the same, use the Task ID for a deterministic, stable order.
+    // This replaces the unstable Math.random() tie-breaker. 
+    // return Math.random() < 0.5 ? -1 : 1;
+    return a.id.localeCompare(b.id);
+    // (OR) return a.title.localeCompare(b.title);
   });
 }
 
